@@ -1,0 +1,29 @@
+# 构建与打包产物
+build/
+dist/
+dist_new/
+*.spec.bak
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 运行产物与日志
+log/
+results/
+sandbox/
+web/_shots/
+
+# 本地环境与密钥
+.env
+*.local
+*.db
+*.sqlite3
+
+# 系统文件
+Thumbs.db
+.DS_Store
+desktop.ini

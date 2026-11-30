@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>电路板智能测试系统</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231c1c1a'/><circle cx='16' cy='16' r='6' fill='%23e8e6e0'/></svg>">
+<style>
+  :root{
+    --bg:#f4f2ee;
+    --panel:#ffffff;
+    --ink:#1c1c1a;
+    --ink-2:#6b6963;
+    --ink-3:#9b988f;
+    --line:#e4e1da;
+    --accent:#2f5d50;
+    --accent-soft:#e6eeea;
+    --warn:#9a3b2e;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    font-size:15px;line-height:1.65;
+    display:flex;flex-direction:column;align-items:center;
+    height:100dvh;overflow:hidden;
+  }
+  .shell{
+    width:100%;max-width:820px;height:100%;
+    display:flex;flex-direction:column;
+    padding:0 16px;
+  }
+
+  /* 顶栏 */
+  header{
+    flex:0 0 auto;display:flex;align-items:center;gap:10px;
+    padding:16px 2px 12px;
+  }
+  .brand{display:flex;align-items:baseline;gap:9px}
+  .brand h1{font-size:17px;font-weight:600;margin:0;letter-spacing:.2px}
+  .brand span{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .grow{flex:1}
+  .status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2)}
+  .dot{width:7px;height:7px;border-radius:50%;background:#3f8f5b}
+  .dot.off{background:#c0563f}
+  .ghost{
+    border:1px solid var(--line);background:transparent;color:var(--ink-2);
+    font:inherit;font-size:12.5px;padding:6px 12px;border-radius:999px;cursor:pointer;
+    transition:background .15s,border-color .15s,color .15s;
+  }
+  .ghost:hover{background:#fff;border-color:#d6d2c9;color:var(--ink)}
+
+  /* 消息区 */
+  main{
+    flex:1;overflow-y:auto;overscroll-behavior:contain;
+    padding:4px 2px 16px;scrollbar-width:thin;
+  }
+  main::-webkit-scrollbar{width:8px}
+  main::-webkit-scrollbar-thumb{background:#dcd8cf;border-radius:8px}
+
+  .turn{display:flex;flex-direction:column;gap:6px;margin:14px 0}
+  .turn.me{align-items:flex-end}
+
+  .bubble{
+    max-width:min(86%,640px);padding:11px 14px;border-radius:14px;
+    white-space:pre-wrap;word-break:break-word;
+  }
+  .bubble.user{
+    background:var(--accent);color:#f7faf8;border-bottom-right-radius:4px;
+  }
+  .bubble.bot{
+    background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px;
+  }
+
+  .meta{
+    font-size:11.5px;color:var(--ink-3);padding:0 4px;
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* 工具调用条 */
+  .trail{display:flex;flex-direction:column;gap:5px;max-width:min(86%,640px)}
+  .call{
+    display:flex;align-items:flex-start;gap:8px;
+    font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;
+    font-size:12px;color:var(--ink-2);
+    background:#efede8;border:1px solid #e6e3dc;border-radius:8px;
+    padding:6px 9px;
+  }
+  .call b{color:var(--accent);font-weight:600;flex:0 0 auto}
+  .call span{color:var(--ink-3);word-break:break-all}
+
+  /* 等待指示 */
+  .typing{display:inline-flex;gap:4px;padding:13px 15px}
+  .typing i{
+    width:5px;height:5px;border-radius:50%;background:#b8b4ab;
+    animation:blink 1.1s infinite;display:block;
+  }
+  .typing i:nth-child(2){animation-delay:.18s}
+  .typing i:nth-child(3){animation-delay:.36s}
+  @keyframes blink{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
+
+  /* 空态 */
+  .empty{
+    height:100%;display:flex;flex-direction:column;justify-content:center;
+    align-items:flex-start;gap:14px;padding:0 6px 40px;color:var(--ink-2);
+  }
+  .empty h2{font-size:22px;font-weight:600;color:var(--ink);margin:0;letter-spacing:.3px}
+  .empty p{margin:0;font-size:13.5px;color:var(--ink-2);max-width:420px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .chip{
+    border:1px solid var(--line);background:#fff;color:var(--ink-2);
+    font:inherit;font-size:12.5px;padding:7px 12px;border-radius:999px;cursor:pointer;
+    transition:.15s;
+  }
+  .chip:hover{border-color:#cdc8bd;color:var(--ink);transform:translateY(-1px)}
+
+  /* 输入区 */
+  .composer{
+    flex:0 0 auto;padding:8px 0 max(14px,env(safe-area-inset-bottom));
+    background:linear-gradient(to top,var(--bg) 78%,rgba(244,242,238,0));
+  }
+  .field{
+    display:flex;align-items:flex-end;gap:8px;
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:8px 8px 8px 14px;transition:border-color .15s,box-shadow .15s;
+  }
+  .field:focus-within{border-color:#c9c4b8;box-shadow:0 2px 10px rgba(28,28,26,.05)}
+  textarea{
+    flex:1;border:0;outline:0;resize:none;background:transparent;color:var(--ink);
+    font:inherit;line-height:1.6;padding:6px 0;max-height:150px;min-height:26px;
+  }
+  textarea::placeholder{color:var(--ink-3)}
+  .send{
+    flex:0 0 auto;width:36px;height:36px;border-radius:10px;border:0;cursor:pointer;
+    background:var(--accent);display:grid;place-items:center;transition:.15s;
+  }
+  .send:hover{background:#264c41}
+  .send:disabled{background:#d5d1c8;cursor:default}
+  .send svg{width:17px;height:17px;fill:#fff}
+  .hint{
+    display:flex;justify-content:space-between;gap:10px;
+    font-size:11px;color:var(--ink-3);padding:7px 6px 0;
+  }
+
+  .toast{
+    position:fixed;left:50%;bottom:96px;transform:translate(-50%,10px);
+    background:#1c1c1a;color:#f4f2ee;font-size:12.5px;padding:9px 14px;border-radius:10px;
+    opacity:0;pointer-events:none;transition:.25s;max-width:80vw;text-align:center;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:560px){
+    .shell{padding:0 12px}
+    .bubble{max-width:88%;font-size:14.5px}
+    .brand span{display:none}
+    .brand h1{font-size:16px}
+    .empty h2{font-size:19px}
+    .empty p{font-size:14px}
+    .hint{font-size:12px}
+    .chip{font-size:13px;padding:10px 13px;min-height:44px}
+    .ghost{font-size:13px;padding:9px 13px;min-height:44px}
+    .send{width:44px;height:44px}
+    textarea{font-size:16px}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand">
+      <h1>电路板智能测试系统</h1>
+      <span id="modelTag">—</span>
+    </div>
+    <div class="grow"></div>
+    <div class="status"><i class="dot" id="dot"></i><span id="statusText">连接中</span></div>
+    <button class="ghost" id="newBtn" title="清空上下文，开始新会话">新对话</button>
+  </header>
+
+  <main id="scroll">
+    <div class="empty" id="empty">
+      <h2>开始一次测试</h2>
+      <p>模型跑在本机，工具会真的读测试记录、下发串口指令。直接说文件名就行，不用背路径。</p>
+      <div class="chips">
+        <button class="chip" data-q="看看我电脑有哪些串口">看看有哪些串口</button>
+        <button class="chip" data-q="读一下知识库1.txt">读一下知识库1.txt</button>
+        <button class="chip" data-q="让电机转起来">让电机转起来</button>
+        <button class="chip" data-q="把电机停了">把电机停了</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="composer">
+    <div class="field">
+      <textarea id="input" rows="1" placeholder="输入消息，Enter 发送，Shift+Enter 换行"></textarea>
+      <button class="send" id="sendBtn" disabled aria-label="发送">
+        <svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg>
+      </button>
+    </div>
+    <div class="hint">
+      <span id="sidTag">会话 —</span>
+      <span>127.0.0.1 · 本机运行</span>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var scrollEl = document.getElementById('scroll');
+  var emptyEl  = document.getElementById('empty');
+  var inputEl  = document.getElementById('input');
+  var sendBtn  = document.getElementById('sendBtn');
+  var newBtn   = document.getElementById('newBtn');
+  var toastEl  = document.getElementById('toast');
+  var dotEl    = document.getElementById('dot');
+  var statusEl = document.getElementById('statusText');
+  var modelEl  = document.getElementById('modelTag');
+  var sidEl    = document.getElementById('sidTag');
+
+  var SID_KEY = 'agent_sid';
+  var sid = localStorage.getItem(SID_KEY);
+  if(!sid){ sid = 'web-' + Math.random().toString(36).slice(2,10); localStorage.setItem(SID_KEY, sid); }
+  sidEl.textContent = '会话 ' + sid;
+
+  var busy = false;
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastEl._t);
+    toastEl._t = setTimeout(function(){ toastEl.classList.remove('on'); }, 2600);
+  }
+
+  function toBottom(){
+    requestAnimationFrame(function(){ scrollEl.scrollTop = scrollEl.scrollHeight; });
+  }
+
+  function autoGrow(){
+    inputEl.style.height = 'auto';
+    inputEl.style.height = Math.min(inputEl.scrollHeight, 150) + 'px';
+  }
+
+  function refreshBtn(){
+    sendBtn.disabled = busy || inputEl.value.trim() === '';
+  }
+
+  function addTurn(role, text){
+    if(emptyEl){ emptyEl.remove(); emptyEl = null; }
+    var turn = document.createElement('div');
+    turn.className = 'turn' + (role === 'user' ? ' me' : '');
+    var b = document.createElement('div');
+    b.className = 'bubble ' + (role === 'user' ? 'user' : 'bot');
+    b.textContent = text;
+    turn.appendChild(b);
+    scrollEl.appendChild(turn);
+    toBottom();
+    return turn;
+  }
+
+  function addTyping(){
+    var turn = document.createElement('div');
+    turn.className = 'turn';
+    var b = document.createElement('div');
+    b.className = 'bubble bot typing';
+    b.innerHTML = '<i></i><i></i><i></i>';
+    turn.appendChild(b);
+    scrollEl.appendChild(turn);
+    toBottom();
+    return turn;
+  }
+
+  function renderTrail(turn, tools, ms){
+    if(!tools || !tools.length){ return; }
+    var box = document.createElement('div');
+    box.className = 'trail';
+    tools.forEach(function(t){
+      var row = document.createElement('div');
+      row.className = 'call';
+      var name = document.createElement('b');
+      name.textContent = t.name;
+      var args = document.createElement('span');
+      args.textContent = t.args || '';
+      row.appendChild(name); row.appendChild(args);
+      box.appendChild(row);
+    });
+    turn.insertBefore(box, turn.firstChild.nextSibling || turn.firstChild);
+    var meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.style.color = 'var(--ink-3)';
+    meta.textContent = ms ? (ms + ' ms · ' + tools.length + ' 次工具调用') : (tools.length + ' 次工具调用');
+    turn.appendChild(meta);
+    toBottom();
+  }
+
+  function setBusy(v){
+    busy = v; refreshBtn();
+    sendBtn.style.opacity = v ? .6 : 1;
+  }
+
+  function send(text){
+    if(busy) return;
+    text = (text || '').trim();
+    if(!text) return;
+
+    addTurn('user', text);
+    inputEl.value = ''; autoGrow(); refreshBtn();
+    setBusy(true);
+    var typing = addTyping();
+
+    fetch('/api/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({session_id: sid, message: text})
+    }).then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function(d){
+      typing.remove();
+      var turn = addTurn('bot', d.answer || '(空回答)');
+      renderTrail(turn, d.tools, d.ms);
+      if(d.error){ toast(d.error); }
+    }).catch(function(e){
+      typing.remove();
+      addTurn('bot', '请求失败：' + e.message + '\n确认后端已在运行（127.0.0.1:8765）。');
+      dotEl.classList.add('off'); statusEl.textContent = '连接断开';
+    }).finally(function(){
+      setBusy(false);
+      inputEl.focus();
+    });
+  }
+
+  sendBtn.addEventListener('click', function(){ send(inputEl.value); });
+  inputEl.addEventListener('input', function(){ autoGrow(); refreshBtn(); });
+  inputEl.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); send(inputEl.value); }
+  });
+  newBtn.addEventListener('click', function(){
+    sid = 'web-' + Math.random().toString(36).slice(2,10);
+    localStorage.setItem(SID_KEY, sid);
+    sidEl.textContent = '会话 ' + sid;
+    scrollEl.innerHTML = '';
+    var e2 = document.createElement('div');
+    e2.className = 'empty'; e2.id = 'empty';
+    e2.innerHTML = '<h2>新会话已开始</h2><p>之前的上下文已清空，可放心换话题。</p>';
+    scrollEl.appendChild(e2); emptyEl = e2;
+    toast('上下文已清空');
+  });
+  document.addEventListener('click', function(e){
+    var c = e.target.closest('.chip');
+    if(c){ send(c.getAttribute('data-q')); }
+  });
+
+  // 启动时探测服务状态
+  fetch('/api/status').then(function(r){ return r.json(); }).then(function(d){
+    modelEl.textContent = d.model || '';
+    if(d.ready){
+      dotEl.classList.remove('off');
+      statusEl.textContent = '已连接';
+    }else{
+      dotEl.classList.add('off');
+      statusEl.textContent = d.reason || '未就绪';
+    }
+  }).catch(function(){
+    dotEl.classList.add('off'); statusEl.textContent = '后端未启动';
+  });
+
+  autoGrow(); refreshBtn(); inputEl.focus();
+})();
+</script>
+</body>
+</html>

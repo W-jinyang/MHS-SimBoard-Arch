@@ -1,0 +1,3 @@
+Load "agent_demo\\agent_demo.axf" 
+Erase Failed!Error: Flash Download failed  -  "Cortex-M3"
+Flash Load finished at 17:09:00

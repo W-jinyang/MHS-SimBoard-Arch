@@ -1,0 +1,21 @@
+--cpu Cortex-M3
+"agent_demo\startup_stm32f103xb.o"
+"agent_demo\main.o"
+"agent_demo\stm32f1xx_it.o"
+"agent_demo\stm32f1xx_hal_msp.o"
+"agent_demo\stm32f1xx_hal_gpio_ex.o"
+"agent_demo\stm32f1xx_hal.o"
+"agent_demo\stm32f1xx_hal_rcc.o"
+"agent_demo\stm32f1xx_hal_rcc_ex.o"
+"agent_demo\stm32f1xx_hal_gpio.o"
+"agent_demo\stm32f1xx_hal_dma.o"
+"agent_demo\stm32f1xx_hal_cortex.o"
+"agent_demo\stm32f1xx_hal_pwr.o"
+"agent_demo\stm32f1xx_hal_flash.o"
+"agent_demo\stm32f1xx_hal_flash_ex.o"
+"agent_demo\stm32f1xx_hal_exti.o"
+"agent_demo\system_stm32f1xx.o"
+--strict --scatter ".\STM32F103C8.sct"
+--summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
+--info sizes --info totals --info unused --info veneers
+--list "agent_demo.map" -o agent_demo\agent_demo.axf
