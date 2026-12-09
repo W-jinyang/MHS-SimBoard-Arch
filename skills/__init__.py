@@ -4,6 +4,10 @@ from .calc_skill import calculate
 from .file_skill import read_file, list_files, write_file
 from .serial_skill import serial_list_ports
 from .led_skill import led_on, led_off, led_toggle, led_status, led_blink
+from .mhs_skill import (
+    mhs_probe, mhs_desc, mhs_read, mhs_write,
+    mhs_claim, mhs_heartbeat, mhs_release, mhs_lease_status,
+)
 from .test_skill import (
     list_scripts, read_script, run_test, read_result,
     set_test_port, get_test_port,
@@ -31,6 +35,16 @@ skill_list = [
     led_toggle,
     led_status,
     led_blink,
+    # ---- MHS-Lite 设备协议（自描述 + 受控读写）----
+    mhs_probe,
+    mhs_desc,
+    mhs_read,
+    mhs_write,
+    # ---- 租约（二期）----
+    mhs_claim,
+    mhs_heartbeat,
+    mhs_release,
+    mhs_lease_status,
 ]
 
 __all__ = ["skill_list"]

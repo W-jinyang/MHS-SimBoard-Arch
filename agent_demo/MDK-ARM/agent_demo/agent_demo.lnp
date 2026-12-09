@@ -3,6 +3,8 @@
 "agent_demo\main.o"
 "agent_demo\stm32f1xx_it.o"
 "agent_demo\stm32f1xx_hal_msp.o"
+"agent_demo\mhs_port.o"
+"agent_demo\mhs_app.o"
 "agent_demo\stm32f1xx_hal_gpio_ex.o"
 "agent_demo\stm32f1xx_hal.o"
 "agent_demo\stm32f1xx_hal_rcc.o"
@@ -14,6 +16,7 @@
 "agent_demo\stm32f1xx_hal_flash.o"
 "agent_demo\stm32f1xx_hal_flash_ex.o"
 "agent_demo\stm32f1xx_hal_exti.o"
+"agent_demo\stm32f1xx_hal_uart.o"
 "agent_demo\system_stm32f1xx.o"
 --strict --scatter ".\STM32F103C8.sct"
 --summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols

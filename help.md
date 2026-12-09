@@ -62,7 +62,7 @@ py -c "import config; print(config.LOG_LEVEL)"
 ### 1.3 临时改一个值做实验，不改文件
 
 ```powershell
-$env:AGENT_FILE_DIR="E:\AgentWork"
+$env:AGENT_FILE_DIR="C:\Users\17745\Desktop\Agent"
 py -c "from skills.file_skill import ALLOW_ROOT; print('白名单:', ALLOW_ROOT)" 2>$null
 Remove-Item Env:\AGENT_FILE_DIR
 ```

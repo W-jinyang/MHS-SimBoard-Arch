@@ -1,0 +1,82 @@
+{
+  "schema": "mhs-lite/1",
+  "device": {
+    "dev_id": 4660,
+    "model": "STM32F103C8T6-LED-DEMO",
+    "hw_rev": 1,
+    "fw_ver": "1.0.0"
+  },
+  "on_link_lost": "safe_stop",
+  "digest_slots": ["led_state", "blink_times", "pwm_duty"],
+  "states": ["IDLE", "RUNNING", "FAULT"],
+  "params": [
+    {
+      "id": 1,
+      "name": "led_state",
+      "unit": "",
+      "scale": 1,
+      "access": "rw",
+      "range": { "min": 0, "max": 1 },
+      "hard": { "min": 0, "max": 1, "on_violation": "reject" },
+      "allowed_states": ["IDLE", "RUNNING"],
+      "notes": "0=灭 1=亮。板载 LED 在 PC13，低电平点亮。写入后立刻生效，必须回读确认。"
+    },
+    {
+      "id": 2,
+      "name": "blink_times",
+      "unit": "times",
+      "scale": 1,
+      "access": "rw",
+      "range": { "min": 0, "max": 50 },
+      "hard": { "min": 0, "max": 20, "on_violation": "reject" },
+      "allowed_states": ["IDLE", "RUNNING"],
+      "notes": "写 N 后灯闪 N 下，亮 60ms 灭 60ms。N 超过 20 直接拒绝，避免长时间占住主循环。"
+    },
+    {
+      "id": 3,
+      "name": "uptime_s",
+      "unit": "s",
+      "scale": 1,
+      "access": "ro",
+      "notes": "上电以来的秒数，只读。连续两次读差值应约等于间隔秒数，可用来判断板子有没有重启。"
+    },
+    {
+      "id": 4,
+      "name": "err_crc",
+      "unit": "count",
+      "scale": 1,
+      "access": "ro",
+      "notes": "CRC 校验失败累计次数。发一帧坏 CRC 再读它，数字应该 +1，这是验证拒帧链路是否真的生效的证据。"
+    },
+    {
+      "id": 5,
+      "name": "fw_ver",
+      "unit": "",
+      "scale": 1,
+      "access": "ro",
+      "notes": "固件版本，0x010000 表示 1.0.0。"
+    },
+    {
+      "id": 6,
+      "name": "pwm_duty",
+      "unit": "%",
+      "scale": 1,
+      "access": "rw",
+      "range": { "min": 0, "max": 100 },
+      "hard": { "min": 0, "max": 85, "on_violation": "reject" },
+      "allowed_states": ["IDLE", "RUNNING"],
+      "notes": "预留通道，目前只存变量、未接到 GPIO。专门用来验证越界拒绝：写 86 以上必须回 ERR_LIMIT 且旧值不变。"
+    }
+  ],
+  "errors": {
+    "1": "帧错误或 CRC 错",
+    "2": "未知命令",
+    "3": "租约被占用",
+    "4": "无有效租约",
+    "5": "参数不存在或只读",
+    "6": "当前状态不允许",
+    "7": "越界或联锁未满足",
+    "8": "硬件故障"
+  },
+  "notes": "这是一块 STM32F103C8T6 最小系统板，板载 LED 接 PC13 且低电平点亮。帧固定以 0x7E 开头，CRC16 覆盖 CMD..PAYLOAD（不含 HEAD）。主机必须严格一问一答，收到完整应答后再发下一帧。param 4 err_crc 是验证拒帧的关键读数。"
+}

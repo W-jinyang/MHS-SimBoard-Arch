@@ -4,6 +4,10 @@ dist/
 dist_new/
 *.spec.bak
 
+# Keil 安装包缓存（50MB 下载包，不入库）
+agent_demo/_pack/
+*.pack
+
 # Python 缓存
 __pycache__/
 *.py[cod]
@@ -27,3 +31,19 @@ web/_shots/
 Thumbs.db
 .DS_Store
 desktop.ini
+
+# ---- 调试临时产物（2026-12-09 补） ----
+/_*.txt
+/_*.py
+agent_demo/_*.txt
+agent_demo/_*.py
+agent_demo/MDK-ARM/_*.txt
+*_bak_*
+*.bak_before_*
+
+# Keil 编译中间产物（已跟踪的旧文件不受影响，只挡新增的）
+*.o
+*.d
+*.crf
+*.lst
+*.dep
