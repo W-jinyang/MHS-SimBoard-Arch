@@ -1,2 +1,0 @@
-﻿fixed
-['from config import MOTOR_CMD, SERIAL_BAUD, SERIAL_PORT, SERIAL_TX_LOG, SERIAL_TIMEOUT', '    return SERIAL_PORT or ""', '    port_name = current_port()', '    if not port_name:', '        return (f"[模拟发送] 未配置串口（config.SERIAL_PORT 为空）\\n"', '        with serial_mod.Serial(port=port_name, baudrate=SERIAL_BAUD,', '        log.info(f"[串口] {port_name} <- 0x{byte_val:02X}")', '        return f"[发送成功] {port_name}@{SERIAL_BAUD} <- 0x{byte_val:02X}（{desc}）"', '        log.warning(f"[串口失败] {port_name}: {e}")', '        return (f"[串口异常] {port_name} 打开/发送失败：{e}\\n"']
